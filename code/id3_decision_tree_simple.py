@@ -54,13 +54,10 @@ class id3_Classifier():
             left_tree = fit_tree(left_dat, left_y)
             right_tree = fit_tree(right_dat, right_y)
 
-            if isinstance(left_tree, list):
-                len_l_tree = 1
-            else:
-                len_l_tree = left_tree.shape[0]
-
+            len_l_tree = 1 if isinstance(left_tree, list) else left_tree.shape[0]
             root = [split_col, split_val, 1, len_l_tree + 1]
             return(np.vstack([root, left_tree, right_tree]))
+
         tree = fit_tree(tmp_x, tmp_y)
         self.tree = tree
 
@@ -88,12 +85,12 @@ class id3_Classifier():
             for row in range(m):
                 val = tmp_vec[row]
                 # >= & < is the convention here:
-                if val != np.max(tmp_vec) and val != np.min(tmp_vec):
+                if val not in [np.max(tmp_vec), np.min(tmp_vec)]:
                     left_b = np.where(tmp_vec < val)[0].tolist()
                     right_b = np.where(tmp_vec >= val)[0].tolist()
 
                     new_ent = (len(y[left_b]) / len(y)) * _entropy(y[left_b]) + \
-                        (len(y[right_b]) / len(y)) * _entropy(y[right_b])
+                            (len(y[right_b]) / len(y)) * _entropy(y[right_b])
                     info_gain = previous_entropy - new_ent
 
                     if info_gain > best_gain:
@@ -113,18 +110,14 @@ class id3_Classifier():
         def _query(tree, tmp_test_array):
             """Prediction for single example."""
             assert len(tmp_test_array.shape) == 2, \
-                "Make sure your test data is 2d array"
+                    "Make sure your test data is 2d array"
 
-            if isinstance(tree,list):
-                start_node = tree # only the 1 row in data
-            else:
-                start_node = tree[0,:] # Iteratively hit first row
-                
+            start_node = tree if isinstance(tree,list) else tree[0,:]
             test_feat, test_val, left_tree_jump, right_tree_jump = \
-                start_node[0], start_node[1], start_node[2], start_node[3]
+                    start_node[0], start_node[1], start_node[2], start_node[3]
 
             if np.isnan(test_feat) and np.isnan(left_tree_jump) and \
-                    np.isnan(right_tree_jump):
+                        np.isnan(right_tree_jump):
 
                 pred = test_val
                 return pred
@@ -142,7 +135,7 @@ class id3_Classifier():
             return pred
 
         assert len(tmp_test_array.shape) == 2, \
-            "Make sure test data is 2d-array"
+                "Make sure test data is 2d-array"
         result = []
 
         for i in range(tmp_test_array.shape[0]):

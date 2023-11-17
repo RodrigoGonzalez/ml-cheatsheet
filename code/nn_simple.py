@@ -11,13 +11,10 @@ def feed_forward(x, Wh, Wo):
 
     # Output layer
     Zo = H * Wo
-    output = relu(Zo)
-    return output
+    return relu(Zo)
 
 def relu_prime(z):
-    if z > 0:
-        return 1
-    return 0
+    return 1 if z > 0 else 0
 
 def cost(yHat, y):
     return 0.5 * (yHat - y)**2

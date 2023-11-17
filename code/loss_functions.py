@@ -10,10 +10,7 @@ import numpy as np
 ### Functions ###
 
 def CrossEntropy(yHat, y):
-    if y == 1:
-      return -log(yHat)
-    else:
-      return -log(1 - yHat)
+    return -log(yHat) if y == 1 else -log(1 - yHat)
 
 
 def Dice(yHat, y):

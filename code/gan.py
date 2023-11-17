@@ -51,7 +51,7 @@ def train(netD, netG, loader, loss_func, optimizerD, optimizerG, num_epochs):
     netD.train()
     netG.train()
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    for epoch in range(num_epochs):
+    for _ in range(num_epochs):
         for i, data in enumerate(loader, 0):
             netD.zero_grad()
             realtens = data[0].to(device)

@@ -48,12 +48,10 @@ class DecisionTree(metaclass=ABCMeta):
             node = queue.pop(0)
             if node.depth>self.max_depth or len(node.data_idx)==1:
                 self.set_label(node)
+            elif child_nodes := self.split_node(node):
+                queue.extend(child_nodes)
             else:
-                child_nodes = self.split_node(node)
-                if not child_nodes:
-                    self.set_label(node)
-                else:
-                    queue.extend(child_nodes)
+                self.set_label(node)
 
     def predict(self, X):
         num_sample, num_feature = X.shape
@@ -67,7 +65,7 @@ class DecisionTree(metaclass=ABCMeta):
         return labels
 
     @classmethod
-    def get_split_criterion(self, node, child_node_lst):
+    def get_split_criterion(cls, node, child_node_lst):
         pass
 
     def set_label(self, node):
@@ -76,11 +74,11 @@ class DecisionTree(metaclass=ABCMeta):
         node.set_label(label=target_label)
 
     @classmethod
-    def split_node(self, node):
+    def split_node(cls, node):
         pass
 
     @classmethod
-    def get_nex_node(self, node, x):
+    def get_nex_node(cls, node, x):
         pass
 
 
@@ -110,10 +108,9 @@ class ID3DecisionTree(DecisionTree):
                 split_col = col_idx
         if informatin_gain<self.min_split_criterion:
             return
-        else:
-            node.child = child_node_lst
-            node.set_attribute(split_col=split_col, child_cate_order=child_cate_order)
-            return child_node_lst
+        node.child = child_node_lst
+        node.set_attribute(split_col=split_col, child_cate_order=child_cate_order)
+        return child_node_lst
 
     def get_split_criterion(self, node, child_node_lst):
         total = len(node.data_idx)
@@ -178,8 +175,9 @@ class CART(DecisionTree):
         gini_index = float("inf")
         split_col = None
         for col_idx in range(self.feature_num):
-            current_child_cate_order = list(np.unique(self.data[node.data_idx][:, col_idx]))
-            current_child_cate_order.sort()
+            current_child_cate_order = sorted(
+                np.unique(self.data[node.data_idx][:, col_idx])
+            )
             for col_value in current_child_cate_order:
                 left_data_idx = np.intersect1d(node.data_idx, np.where(self.data[:, col_idx] <= col_value))
                 right_data_idx = np.intersect1d(node.data_idx, np.where(self.data[:, col_idx] > col_value))
@@ -218,10 +216,8 @@ class CART(DecisionTree):
         target_y = self.labels[data_ids]
         total = len(target_y)
         if self.tree_type == "regression":
-            res = 0
             mean_y = np.mean(target_y)
-            for y in target_y:
-                res += (y - mean_y) ** 2 / total
+            res = sum((y - mean_y) ** 2 / total for y in target_y)
         elif self.tree_type == "classification":
             if self.split_criterion == "gini":
                 res = 1
@@ -239,10 +235,7 @@ class CART(DecisionTree):
 
     def get_nex_node(self, node: TreeNode, x: np.array):
         col_value = x[node.split_col]
-        if col_value> node.child_cate_order:
-            index = 1
-        else:
-            index = 0
+        index = 1 if col_value> node.child_cate_order else 0
         return node.child[index]
 
 

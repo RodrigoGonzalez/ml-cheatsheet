@@ -15,7 +15,7 @@ def Adadelta(weights, sqrs, deltas, rho, batch_size):
 
 def Adagrad(data):
     gradient_sums = np.zeros(theta.shape[0])
-    for t in range(num_iterations):
+    for _ in range(num_iterations):
         gradients = compute_gradients(data, weights)
         gradient_sums += gradients ** 2
         gradient_update = gradients / (np.sqrt(gradient_sums + epsilon))

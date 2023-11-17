@@ -69,7 +69,7 @@ def main():
     loader = torch.utils.data.DataLoader(train_set, batch_size = 1000)
     optimizer = optim.Adam(mlp.parameters(), lr=0.01)
     loss_func=nn.CrossEntropyLoss()
-    for i in range(0,15):
+    for _ in range(0,15):
         train(mlp,loader,loss_func,optimizer)
     print("Finished Training")
     torch.save(mlp.state_dict(), "./mlpmodel.pt")

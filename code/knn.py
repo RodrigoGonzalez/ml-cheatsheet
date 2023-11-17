@@ -3,9 +3,7 @@ from math import sqrt
 
 
 def euclidean_distance(point1, point2):
-    distance = 0
-    for i in range(len(point1)):
-        distance +=(point1[i] - point2[i]) ** 2
+    distance = sum((point1[i] - point2[i]) ** 2 for i in range(len(point1)))
     return sqrt(distance)
 
 

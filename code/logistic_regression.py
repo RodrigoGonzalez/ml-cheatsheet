@@ -109,17 +109,27 @@ def accuracy(predicted_labels, actual_labels):
 
 
 def plot_decision_boundary(trues, falses):
-    fig = plt.figure()
-    ax = fig.add_subplot(111)
+  fig = plt.figure()
+  ax = fig.add_subplot(111)
 
-    no_of_preds = len(trues) + len(falses)
+  no_of_preds = len(trues) + len(falses)
 
-    ax.scatter([i for i in range(len(trues))], trues, s=25, c='b', marker="o", label='Trues')
-    ax.scatter([i for i in range(len(falses))], falses, s=25, c='r', marker="s", label='Falses')
+  ax.scatter(list(range(len(trues))),
+             trues,
+             s=25,
+             c='b',
+             marker="o",
+             label='Trues')
+  ax.scatter(list(range(len(falses))),
+             falses,
+             s=25,
+             c='r',
+             marker="s",
+             label='Falses')
 
-    plt.legend(loc='upper right');
-    ax.set_title("Decision Boundary")
-    ax.set_xlabel('N/2')
-    ax.set_ylabel('Predicted Probability')
-    plt.axhline(.5, color='black')
-    plt.show()
+  plt.legend(loc='upper right');
+  ax.set_title("Decision Boundary")
+  ax.set_xlabel('N/2')
+  ax.set_ylabel('Predicted Probability')
+  plt.axhline(.5, color='black')
+  plt.show()

@@ -35,8 +35,7 @@ def relu_prime(Z):
     return Z
 
 def cost(yHat, y):
-    cost = np.sum((yHat - y)**2) / 2.0
-    return cost
+    return np.sum((yHat - y)**2) / 2.0
 
 def cost_prime(yHat, y):
     return yHat - y
@@ -57,8 +56,7 @@ def feed_forward(X):
 
     # Output layer
     Zo = np.dot(H, Wo) + Bo
-    yHat = relu(Zo)
-    return yHat
+    return relu(Zo)
 
 def backprop(X, y, lr):
 
